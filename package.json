@@ -1,0 +1,27 @@
+{
+  "name": "harmony-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive music-theory reference website for pianists and producers with playable chords, scales, modes, progressions, Tonnetz, and MIDI chord detection.",
+  "scripts": {
+    "dev": "vite",
+    "generate": "tsx scripts/generate.ts",
+    "build": "vite build && tsx scripts/generate.ts",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "seo:audit": "tsx scripts/seo-audit.ts",
+    "spelling:audit": "tsx scripts/spelling-audit.ts",
+    "verify:e2e": "tsx scripts/verify-e2e.ts",
+    "check": "npm run typecheck && npm run test && npm run build && npm run seo:audit && npm run spelling:audit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "playwright": "^1.52.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.9"
+  }
+}
