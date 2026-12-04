@@ -11,7 +11,7 @@ import { buildChordIndexPage, buildSingleChordPage } from './chordPages';
 import { buildGuideIndexPage, buildSingleGuidePage } from './guidePages';
 import { buildHomePage } from './home';
 import { buildIntervalIndexPage, buildSingleIntervalPage } from './intervalPages';
-import { type BuiltPage, type SearchRecord } from './layout';
+import { applyOfflineTransform, type BuiltPage, type SearchRecord } from './layout';
 import { buildProgressionIndexPage, buildSingleProgressionPage } from './progressionPages';
 import { buildScaleIndexPage, buildSingleScalePage } from './scalePages';
 import {
@@ -27,7 +27,7 @@ export interface SiteBuildOutput {
   countsByType: Record<string, number>;
 }
 
-export function buildSitePages(): SiteBuildOutput {
+export function buildSitePages(opts?: { offline?: boolean }): SiteBuildOutput {
   const pages: BuiltPage[] = [];
 
   pages.push(buildHomePage());
@@ -74,14 +74,17 @@ export function buildSitePages(): SiteBuildOutput {
   // About: 1
   pages.push(buildAboutPage());
 
-  const notFoundPage = buildNotFoundPage();
+  const rawNotFound = buildNotFoundPage();
+
+  const finalPages = opts?.offline ? pages.map(applyOfflineTransform) : pages;
+  const notFoundPage = opts?.offline ? applyOfflineTransform(rawNotFound) : rawNotFound;
 
   const countsByType: Record<string, number> = {};
   const searchIndex: SearchRecord[] = [];
-  for (const p of pages) {
+  for (const p of finalPages) {
     countsByType[p.type] = (countsByType[p.type] ?? 0) + 1;
     if (p.searchRecord) searchIndex.push(p.searchRecord);
   }
 
-  return { pages, notFoundPage, searchIndex, countsByType };
+  return { pages: finalPages, notFoundPage, searchIndex, countsByType };
 }

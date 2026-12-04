@@ -67,21 +67,32 @@ function harmonyDevPlugin(): Plugin {
   };
 }
 
+const isOffline = process.env.HARMONY_OFFLINE === '1';
+
 export default defineConfig({
-  base: SITE_CONFIG.basePath,
-  plugins: [harmonyDevPlugin()],
+  base: isOffline ? './' : SITE_CONFIG.basePath,
+  plugins: isOffline ? [] : [harmonyDevPlugin()],
   build: {
-    outDir: 'dist',
+    outDir: isOffline ? 'dist-offline' : 'dist',
     emptyOutDir: true,
     cssCodeSplit: false,
     rollupOptions: {
       input: resolve(__dirname, 'src/client/main.ts'),
-      output: {
-        entryFileNames: 'assets/atlas.js',
-        chunkFileNames: 'assets/[name].js',
-        assetFileNames: (info) =>
-          info.name?.endsWith('.css') ? 'assets/atlas.css' : 'assets/[name][extname]',
-      },
+      output: isOffline
+        ? {
+            format: 'iife',
+            name: 'HarmonyAtlas',
+            inlineDynamicImports: true,
+            entryFileNames: 'assets/atlas.js',
+            assetFileNames: (info) =>
+              info.name?.endsWith('.css') ? 'assets/atlas.css' : 'assets/[name][extname]',
+          }
+        : {
+            entryFileNames: 'assets/atlas.js',
+            chunkFileNames: 'assets/[name].js',
+            assetFileNames: (info) =>
+              info.name?.endsWith('.css') ? 'assets/atlas.css' : 'assets/[name][extname]',
+          },
     },
   },
 });

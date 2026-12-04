@@ -1,3 +1,4 @@
+import { posix } from 'node:path';
 import { escapeXml } from '../content/svgRender';
 import { SITE_CONFIG } from '../site.config';
 
@@ -42,6 +43,73 @@ export function routeToFilePath(route: string): string {
   if (route.endsWith('.html')) return route.slice(1);
   const clean = route.startsWith('/') ? route.slice(1) : route;
   return `${clean}index.html`;
+}
+
+export function rootPrefixForFilePath(filePath: string): string {
+  const dir = posix.dirname(filePath);
+  if (dir === '.' || dir === '') return '';
+  const depth = dir.split('/').length;
+  return '../'.repeat(depth);
+}
+
+export function toOfflineRelativeHref(fromFilePath: string, targetRouteWithHash: string): string {
+  const hashIdx = targetRouteWithHash.indexOf('#');
+  const routePart = hashIdx >= 0 ? targetRouteWithHash.slice(0, hashIdx) : targetRouteWithHash;
+  const hash = hashIdx >= 0 ? targetRouteWithHash.slice(hashIdx) : '';
+  const normalizedRoute = routePart === '' ? '/' : routePart.startsWith('/') ? routePart : `/${routePart}`;
+  const targetFile = routeToFilePath(normalizedRoute);
+  const fromDir = posix.dirname(fromFilePath);
+  const rel = posix.relative(fromDir === '' ? '.' : fromDir, targetFile);
+  return `${rel || 'index.html'}${hash}`;
+}
+
+/**
+ * Rewrites a generated online BuiltPage so every asset, script, data-base-path,
+ * and internal link works over file:// with explicit index.html targets and
+ * classic non-module scripts, while preserving absolute canonical/OG/JSON-LD URLs.
+ */
+export function applyOfflineTransform(page: BuiltPage): BuiltPage {
+  const bp = SITE_CONFIG.basePath;
+  const rootPrefix = rootPrefixForFilePath(page.filePath);
+  const escapedBp = escapeXml(bp);
+
+  let html = page.html;
+
+  html = html.replace(
+    `<link rel="stylesheet" href="${bp}assets/atlas.css">`,
+    `<link rel="stylesheet" href="${rootPrefix}assets/atlas.css">`
+  );
+
+  html = html.replace(
+    `<script type="module" src="${bp}assets/atlas.js"></script>`,
+    `<script src="${rootPrefix}assets/search-index.js"></script>\n  <script src="${rootPrefix}assets/atlas.js"></script>`
+  );
+
+  html = html.replace(
+    `data-base-path="${escapedBp}"`,
+    `data-base-path="${rootPrefix}" data-offline="1"`
+  );
+
+  // Rewrite all internal <a ... href="..."> links starting with basePath (never touching https:// canonical/OG/external links)
+  html = html.replace(/(<a\b[^>]*\bhref=")([^"]+)(")/gi, (full, pre: string, href: string, post: string) => {
+    if (
+      href.startsWith('http://') ||
+      href.startsWith('https://') ||
+      href.startsWith('mailto:') ||
+      href.startsWith('#') ||
+      href.startsWith('//')
+    ) {
+      return full;
+    }
+    if (!href.startsWith(bp)) return full;
+    const relRoute = '/' + href.slice(bp.length);
+    return `${pre}${toOfflineRelativeHref(page.filePath, relRoute)}${post}`;
+  });
+
+  return {
+    ...page,
+    html,
+  };
 }
 
 export interface PageLayoutOptions {

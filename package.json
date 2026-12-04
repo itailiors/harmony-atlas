@@ -8,13 +8,16 @@
     "dev": "vite",
     "generate": "tsx scripts/generate.ts",
     "build": "vite build && tsx scripts/generate.ts",
+    "build:offline": "tsx scripts/build-offline.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "seo:audit": "tsx scripts/seo-audit.ts",
     "spelling:audit": "tsx scripts/spelling-audit.ts",
+    "offline:audit": "tsx scripts/offline-audit.ts",
     "verify:e2e": "tsx scripts/verify-e2e.ts",
-    "check": "npm run typecheck && npm run test && npm run build && npm run seo:audit && npm run spelling:audit"
+    "verify:offline": "tsx scripts/verify-offline.ts",
+    "check": "npm run typecheck && npm run test && npm run build && npm run seo:audit && npm run spelling:audit && npm run build:offline && npm run offline:audit"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

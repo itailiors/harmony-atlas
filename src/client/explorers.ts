@@ -10,6 +10,7 @@ import { CIRCLE_OF_FIFTHS } from '../engine/relationships';
 import { applyNeoRiemannianOp, buildTonnetzGrid, type NeoRiemannianOp } from '../engine/tonnetz';
 import { atlasSynth } from './audio';
 import { atlasMidi } from './midi';
+import { isOfflineRuntime, resolveAppRoute } from './navUrl';
 
 export function initTonnetzExplorer(root: HTMLElement, basePath: string): void {
   const grid = buildTonnetzGrid({
@@ -69,7 +70,7 @@ export function initTonnetzExplorer(root: HTMLElement, basePath: string): void {
         .join(' – ');
     }
     if (linkEl) {
-      linkEl.href = `${basePath}chords/${currentTri.chordSlug}/`;
+      linkEl.href = resolveAppRoute(basePath, isOfflineRuntime(), `/chords/${currentTri.chordSlug}/`);
     }
     if (moveNoteEl && noteMsg) {
       moveNoteEl.textContent = noteMsg;
@@ -156,17 +157,21 @@ export function initCircleOfFifthsExplorer(root: HTMLElement, basePath: string):
       headingEl.textContent = `${entry.majorRootDisplay} Major / ${entry.minorRootDisplay} Minor`;
     }
     if (sigEl) sigEl.textContent = entry.accidentalsLabel;
+    const offline = isOfflineRuntime();
     if (majLink) {
-      majLink.href = `${basePath}scales/${entry.majorSlug}/`;
+      majLink.href = resolveAppRoute(basePath, offline, `/scales/${entry.majorSlug}/`);
       majLink.textContent = `Open ${entry.majorRootDisplay} Major Scale →`;
     }
     if (minLink) {
-      minLink.href = `${basePath}scales/${entry.minorSlug}/`;
+      minLink.href = resolveAppRoute(basePath, offline, `/scales/${entry.minorSlug}/`);
       minLink.textContent = `Open ${entry.minorRootDisplay} Minor Scale →`;
     }
     if (listEl) {
       listEl.innerHTML = entry.diatonicMajorChords
-        .map((ch) => `<a class="chip" href="${basePath}chords/${ch.slug}/">${ch.roman}: ${ch.symbol}</a>`)
+        .map(
+          (ch) =>
+            `<a class="chip" href="${resolveAppRoute(basePath, offline, `/chords/${ch.slug}/`)}">${ch.roman}: ${ch.symbol}</a>`
+        )
         .join('');
     }
   }
@@ -284,7 +289,7 @@ export function initChordFinder(root: HTMLElement, basePath: string): void {
     if (pageLink) {
       if (det.primary.chordSlug) {
         pageLink.hidden = false;
-        pageLink.href = `${basePath}chords/${det.primary.chordSlug}/`;
+        pageLink.href = resolveAppRoute(basePath, isOfflineRuntime(), `/chords/${det.primary.chordSlug}/`);
       } else {
         pageLink.hidden = true;
       }
@@ -471,13 +476,14 @@ export function initProgressionStage(root: HTMLElement, basePath: string): void 
     }
 
     if (breakdownTable) {
+      const offline = isOfflineRuntime();
       const rows = breakdownTable.querySelectorAll('tbody tr');
       data.bars.forEach((b, idx) => {
         const row = rows[idx];
         if (!row) return;
         const cells = row.querySelectorAll('td');
-        if (cells[2]) cells[2].innerHTML = `<a href="${basePath}chords/${b.slug}/"><strong>${b.symbol}</strong></a>`;
-        if (cells[3]) cells[3].innerHTML = `<a href="${basePath}scales/${b.scaleSlug}/">${b.scaleName}</a>`;
+        if (cells[2]) cells[2].innerHTML = `<a href="${resolveAppRoute(basePath, offline, `/chords/${b.slug}/`)}"><strong>${b.symbol}</strong></a>`;
+        if (cells[3]) cells[3].innerHTML = `<a href="${resolveAppRoute(basePath, offline, `/scales/${b.scaleSlug}/`)}">${b.scaleName}</a>`;
       });
     }
 

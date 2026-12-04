@@ -5,10 +5,11 @@ import { buildSitePages } from '../src/pages/registry';
 import { routeToCanonical } from '../src/pages/layout';
 import { SITE_CONFIG } from '../src/site.config';
 
-const DIST_DIR = resolve(process.cwd(), 'dist');
+const IS_OFFLINE = process.env.HARMONY_OFFLINE === '1' || process.argv.includes('--offline');
+const OUT_DIR = resolve(process.cwd(), IS_OFFLINE ? 'dist-offline' : 'dist');
 
 function ensureWrite(relPath: string, content: string | Buffer): void {
-  const full = join(DIST_DIR, relPath);
+  const full = join(OUT_DIR, relPath);
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, content);
 }
@@ -32,8 +33,8 @@ function buildOgCardPng(): Buffer {
       const glow = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
       const band = y >= 560 && y <= 574 && x >= 90 && x <= 1110;
       const cardBorder =
-        (x === 70 || x === 1130) && y >= 70 && y <= 560 ||
-        (y === 70 || y === 560) && x >= 70 && x <= 1130;
+        ((x === 70 || x === 1130) && y >= 70 && y <= 560) ||
+        ((y === 70 || y === 560) && x >= 70 && x <= 1130);
 
       let r = Math.round(12 + glow * 48);
       let g = Math.round(15 + glow * 34);
@@ -98,7 +99,7 @@ function buildOgCardPng(): Buffer {
 
 function main(): void {
   const t0 = Date.now();
-  const built = buildSitePages();
+  const built = buildSitePages({ offline: IS_OFFLINE });
 
   for (const page of built.pages) {
     ensureWrite(page.filePath, page.html);
@@ -106,30 +107,38 @@ function main(): void {
   ensureWrite(built.notFoundPage.filePath, built.notFoundPage.html);
 
   const searchJson = JSON.stringify(built.searchIndex);
-  ensureWrite('search-index.json', searchJson);
 
-  const sitemapUrls = built.pages
-    .filter((p) => p.indexable)
-    .map((p) => `  <url><loc>${routeToCanonical(p.route)}</loc></url>`)
-    .join('\n');
+  if (IS_OFFLINE) {
+    // Emit classic JS global script for file:// search without fetch()
+    const safeJs = `window.__HARMONY_SEARCH_INDEX__=${searchJson.replace(/</g, '\\u003c')};\n`;
+    ensureWrite('assets/search-index.js', safeJs);
+  } else {
+    ensureWrite('search-index.json', searchJson);
 
-  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+    const sitemapUrls = built.pages
+      .filter((p) => p.indexable)
+      .map((p) => `  <url><loc>${routeToCanonical(p.route)}</loc></url>`)
+      .join('\n');
+
+    const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapUrls}
 </urlset>
 `;
-  ensureWrite('sitemap.xml', sitemapXml);
+    ensureWrite('sitemap.xml', sitemapXml);
 
-  const robotsTxt = `User-agent: *
+    const robotsTxt = `User-agent: *
 Allow: /
 
 Sitemap: ${SITE_CONFIG.baseUrl}sitemap.xml
 `;
-  ensureWrite('robots.txt', robotsTxt);
+    ensureWrite('robots.txt', robotsTxt);
+  }
+
   ensureWrite('assets/og-card.png', buildOgCardPng());
 
   const reportAsset = (rel: string) => {
-    const full = join(DIST_DIR, rel);
+    const full = join(OUT_DIR, rel);
     try {
       const buf = readFileSync(full);
       const rawKb = (statSync(full).size / 1024).toFixed(2);
@@ -140,9 +149,18 @@ Sitemap: ${SITE_CONFIG.baseUrl}sitemap.xml
     }
   };
 
-  console.log(`Generated ${built.pages.length} indexable pages + 404.html in ${Date.now() - t0}ms`);
+  console.log(
+    `Generated ${built.pages.length} indexable ${IS_OFFLINE ? 'offline' : 'online'} pages + 404.html in ${Date.now() - t0}ms`
+  );
   console.log('Counts by type:', JSON.stringify(built.countsByType));
-  console.log('Bundles:', reportAsset('assets/atlas.js'), '|', reportAsset('assets/atlas.css'), '|', reportAsset('search-index.json'));
+  console.log(
+    'Bundles:',
+    reportAsset('assets/atlas.js'),
+    '|',
+    reportAsset('assets/atlas.css'),
+    '|',
+    reportAsset(IS_OFFLINE ? 'assets/search-index.js' : 'search-index.json')
+  );
 }
 
 main();

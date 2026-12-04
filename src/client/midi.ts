@@ -1,4 +1,5 @@
 import { atlasSynth } from './audio';
+import { isOfflineRuntime } from './navUrl';
 
 export type MidiNoteListener = (activeNotes: ReadonlySet<number>) => void;
 
@@ -102,7 +103,11 @@ class MidiController {
     });
 
     if (typeof navigator === 'undefined' || !('requestMIDIAccess' in navigator)) {
-      this.setStatus('Click keys or QWERTY (Web MIDI unavailable)');
+      this.setStatus(
+        isOfflineRuntime()
+          ? 'Web MIDI requires HTTPS or a local server — click keys or use QWERTY here, or open the live site / Launch.cmd 7 for USB MIDI'
+          : 'Click keys or QWERTY (Web MIDI unavailable)'
+      );
       return;
     }
 
@@ -124,7 +129,11 @@ class MidiController {
       bindInputs();
       access.onstatechange = bindInputs;
     } catch {
-      this.setStatus('Click keys or QWERTY (MIDI permission denied)');
+      this.setStatus(
+        isOfflineRuntime()
+          ? 'Web MIDI is blocked on file:// — click keys or use QWERTY here, or open the live site / Launch.cmd 7 for USB MIDI'
+          : 'Click keys or QWERTY (MIDI permission denied)'
+      );
     }
   }
 }

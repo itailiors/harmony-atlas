@@ -28,14 +28,28 @@ An interactive, zero-runtime-dependency music-theory reference website for piani
 ```bash
 npm install          # Install devDependencies (Vite, TypeScript, Vitest, tsx, Playwright)
 npm run dev          # Start Vite dev server with on-the-fly prerendered routes & HMR
-npm run build        # Bundle client assets (Vite) and prerender all 669 pages + assets into dist/
+npm run build        # Bundle client assets (Vite) and prerender online dist/ (GitHub Pages)
+npm run build:offline # Build self-contained file:// output into dist-offline/
 npm run preview      # Preview the built dist/ locally
 npm run typecheck    # Strict TypeScript check (tsc --noEmit)
 npm run test         # Run Vitest unit & generator tests
 npm run seo:audit    # Audit dist/ (titles, descriptions, canonicals, links, H1, >=250 words, sitemap)
-npm run check        # Run typecheck + test + build + seo:audit
-npm run verify:e2e   # Run headless Playwright checks + capture screenshots in ./screenshots/
+npm run spelling:audit # Audit all 669 pages for key-context enharmonic spelling & grammar
+npm run offline:audit # Audit dist-offline/ (relative paths, explicit index.html links, classic scripts)
+npm run check        # Run typecheck + test + build + seo:audit + spelling:audit + build:offline + offline:audit
+npm run verify:e2e   # Run headless Playwright checks on online dist/ + capture screenshots
+npm run verify:offline # Run headless Playwright checks directly on file:///.../dist-offline/index.html
 ```
+
+## Open Without a Server (`file://`)
+
+To browse the entire 669-page site straight from disk with no web server:
+
+```bash
+npm run build:offline
+```
+
+Then double-click `dist-offline/index.html` in Explorer. Every stylesheet, script, search index (`assets/search-index.js`), and internal `index.html` link in `dist-offline/` uses relative paths and classic non-module scripts so Chromium/Edge/Firefox load pages, audio, and instant search over `file://`. Note that browsers may restrict Web MIDI over `file://`; use the live site or `Launch.cmd 7` (`http://localhost:5206/harmony-atlas/`) for hardware MIDI controllers.
 
 ## Base URL & GitHub Pages Deployment
 

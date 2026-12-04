@@ -1,9 +1,17 @@
+import { isOfflineRuntime, resolveAppRoute } from './navUrl';
+
 interface SearchRecord {
   t: string;
   s: string;
   u: string;
   k: string;
   a?: string;
+}
+
+declare global {
+  interface Window {
+    __HARMONY_SEARCH_INDEX__?: SearchRecord[];
+  }
 }
 
 export function initSearchModal(basePath: string): void {
@@ -16,9 +24,18 @@ export function initSearchModal(basePath: string): void {
   let index: SearchRecord[] | null = null;
   let activeIdx = 0;
   let currentMatches: SearchRecord[] = [];
+  const offline = isOfflineRuntime();
 
   async function ensureIndex(): Promise<SearchRecord[]> {
     if (index) return index;
+    if (Array.isArray(window.__HARMONY_SEARCH_INDEX__)) {
+      index = window.__HARMONY_SEARCH_INDEX__;
+      return index;
+    }
+    if (offline) {
+      index = [];
+      return index;
+    }
     try {
       const res = await fetch(`${basePath}search-index.json`);
       if (res.ok) {
@@ -55,7 +72,7 @@ export function initSearchModal(basePath: string): void {
     }
     resultsEl!.innerHTML = items
       .map((item, idx) => {
-        const href = item.u === '/' ? basePath : `${basePath}${item.u.slice(1)}`;
+        const href = resolveAppRoute(basePath, offline, item.u);
         return `<li role="option" aria-selected="${idx === 0 ? 'true' : 'false'}">
           <a class="search-result${idx === 0 ? ' is-selected' : ''}" href="${href}" data-idx="${idx}">
             <span class="badge">${escapeHtml(item.k)}</span>
@@ -125,7 +142,7 @@ export function initSearchModal(basePath: string): void {
     } else if (e.key === 'Enter' && currentMatches[activeIdx]) {
       e.preventDefault();
       const target = currentMatches[activeIdx]!;
-      window.location.href = target.u === '/' ? basePath : `${basePath}${target.u.slice(1)}`;
+      window.location.href = resolveAppRoute(basePath, offline, target.u);
     }
   });
 

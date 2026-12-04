@@ -227,7 +227,7 @@ function initArticleDemos(): void {
 }
 
 function bootstrap(): void {
-  const basePath = document.body.dataset.basePath || '/';
+  const basePath = document.body.dataset.basePath ?? '/';
   window.__harmonyAtlasTestAudio = verifyOfflineAudioRender;
 
   initThemeAndNav();
