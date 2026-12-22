@@ -42,7 +42,7 @@ export function buildTonnetzExplorerPage(): BuiltPage {
   const game = pickGameForPage('tool-tonnetz');
   const practiceCard = renderPracticeCardHtml(
     game,
-    'Want to turn single-voice chord morphs into a daily par puzzle? Try Stepwise in Reharm Lab.'
+    'Want to turn single-voice chord morphs into a daily par puzzle? Try Stepwise.'
   );
 
   const route = '/tools/tonnetz/';
@@ -109,7 +109,7 @@ export function buildTonnetzExplorerPage(): BuiltPage {
 ${practiceCard}
 `;
 
-  const title = 'Interactive Tonnetz Lattice Explorer (P, R, L Moves) | Harmony Atlas';
+  const title = 'Interactive Tonnetz Explorer (P, R, L Moves) | Harmony Atlas';
   const description =
     'Explore the musical Tonnetz online: click major and minor triangles, apply Neo-Riemannian P, R, and L transformations, and hear smooth voice leading on a synced piano.';
 

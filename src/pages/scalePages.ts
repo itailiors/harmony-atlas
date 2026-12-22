@@ -15,7 +15,7 @@ import {
   SCALE_DEFINITIONS,
   type ScaleFamily,
 } from '../engine';
-import { type BuiltPage, renderPageDocument, routeToFilePath, routeToHref } from './layout';
+import { type BuiltPage, fitTitle, renderPageDocument, routeToFilePath, routeToHref } from './layout';
 
 export function buildScaleIndexPage(): BuiltPage {
   const families: ScaleFamily[] = [
@@ -311,7 +311,13 @@ export function buildSingleScalePage(rootAscii: string, scaleId: string): BuiltP
 ${practiceCard}
 `;
 
-  const title = `${scale.fullName} Scale — Notes, Piano Diagram & Diatonic Chords | Harmony Atlas`;
+  const title = fitTitle(
+    `${scale.fullName} Scale — Notes, Piano Diagram & Chords | Harmony Atlas`,
+    `${scale.fullName} Scale — Notes & Chords | Harmony Atlas`,
+    `${scale.fullName} Scale — Notes | Harmony Atlas`,
+    `${scale.fullName} Scale — Notes & Chords`,
+    `${scale.fullName} Scale — Notes`
+  );
   const description = `Play ${scale.fullName} (${scale.notes.map((n) => n.pitch.ascii).join('-')}) on an interactive piano keyboard: formula, step pattern, diatonic chords, and related modes.`;
 
   return {

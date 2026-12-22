@@ -93,16 +93,34 @@ export function pickGameForPage(category: PageCategoryForGame, hintId?: string):
   return REHARM_GAMES['reharm-daily'];
 }
 
-export function renderPracticeCardHtml(game: ReharmGameInfo, promptLine: string): string {
+/** The practice app itself. Not one of the daily games above (REHARM is a game, Reharm Lab is the app). */
+export const REHARM_LAB = {
+  name: 'Reharm Lab',
+  emoji: '🎼',
+  liveUrl: 'https://itailiors.github.io/reharm-lab/',
+  tagline: 'A living lead sheet: turn the dial and hear plain chords become altered substitutions.',
+} as const;
+
+export const STUDIO_HUB_URL = 'https://itailiors.github.io/portfolio-hub/';
+
+function renderCard(eyebrow: string, target: { name: string; emoji: string; liveUrl: string; tagline: string }, promptLine: string): string {
   return `
-<aside class="practice-card" aria-label="Practice in Reharm Lab">
+<aside class="practice-card" aria-label="${eyebrow}">
   <div class="practice-card__meta">
-    <span class="practice-card__eyebrow">Practice this in Reharm Lab</span>
-    <h2 class="practice-card__title">${game.emoji} ${game.name}</h2>
-    <p class="practice-card__desc">${promptLine} <span>${game.tagline}</span></p>
+    <span class="practice-card__eyebrow">${eyebrow}</span>
+    <h2 class="practice-card__title">${target.emoji} ${target.name}</h2>
+    <p class="practice-card__desc">${promptLine} <span>${target.tagline}</span></p>
   </div>
-  <a class="btn btn--subtle practice-card__cta" href="${game.liveUrl}" target="_blank" rel="noopener">
-    Open ${game.name} <span aria-hidden="true">↗</span>
+  <a class="btn btn--subtle practice-card__cta" href="${target.liveUrl}" target="_blank" rel="noopener">
+    Open ${target.name} <span aria-hidden="true">↗</span>
   </a>
 </aside>`.trim();
+}
+
+export function renderPracticeCardHtml(game: ReharmGameInfo, promptLine: string): string {
+  return renderCard('Practice this in a daily game', game, promptLine);
+}
+
+export function renderReharmLabCardHtml(promptLine: string): string {
+  return renderCard('Practice this in Reharm Lab', REHARM_LAB, promptLine);
 }

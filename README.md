@@ -4,7 +4,7 @@ An interactive, zero-runtime-dependency music-theory reference website for piani
 
 ## Features
 
-- **Deterministic Theory Engine (`src/engine/`, no DOM):** Strict key-aware enharmonic spelling (including `E#`, `Fb`, `Cb`, `Bbb`, and `F##`), intervals, 24 chord qualities, 28 scales and modes, diatonic chord generation, guide tones, 4 playable voicings per chord (including Bill Evans Rootless A/B forms), Neo-Riemannian Tonnetz geometry (`P`/`R`/`L`), 12-key progression transposition, and a real-time MIDI chord detector.
+- **Deterministic Theory Engine (`src/engine/`, no DOM):** Strict key-aware enharmonic spelling (including `E#`, `Fb`, `Cb`, `Bbb`, and `F##`), intervals, 24 chord qualities, 28 scales and modes, diatonic chord generation, guide tones, 4 playable voicings per chord (inversions and an open spread for triads, sus, 6th and add9 chords; shell and Bill Evans Rootless A/B forms for 7ths and beyond), Neo-Riemannian Tonnetz geometry (`P`/`R`/`L`), 12-key progression transposition, and a real-time MIDI chord detector.
 - **669 Prerendered HTML Pages + `404.html`:** Full content, SVG diagrams, structured JSON-LD (`WebSite`/`WebPage`/`Article`, `BreadcrumbList`, `FAQPage`), canonical URLs, Open Graph/Twitter metadata, `sitemap.xml`, `robots.txt`, and a local `search-index.json`.
 - **Interactive Visuals & Sound:** Clickable SVG piano keyboards, pitch-class polygons, Neo-Riemannian Tonnetz lattice, Circle of Fifths wheel, Web Audio electric-piano synthesizer (no external samples), and Web MIDI play-along.
 - **Zero Runtime Network Calls:** No runtime npm dependencies, no external fonts, no CDNs, no analytics, and no API keys.

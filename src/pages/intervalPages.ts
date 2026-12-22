@@ -1,8 +1,8 @@
 import { buildIntervalEditorial } from '../content/intervalProse';
-import { pickGameForPage, renderPracticeCardHtml } from '../content/reharmGames';
+import { pickGameForPage, renderPracticeCardHtml, renderReharmLabCardHtml } from '../content/reharmGames';
 import { escapeXml, renderPianoSvg, renderPitchClassCircleSvg } from '../content/svgRender';
 import { CANONICAL_INTERVAL_PAGES, CANONICAL_ROOTS, type IntervalSpec, mod12, parseSpelledPitch, simplifyPitch, transposePitch } from '../engine';
-import { type BuiltPage, renderPageDocument, routeToFilePath, routeToHref } from './layout';
+import { type BuiltPage, fitTitle, renderPageDocument, routeToFilePath, routeToHref } from './layout';
 
 export function buildIntervalIndexPage(): BuiltPage {
   const game = pickGameForPage('interval');
@@ -220,10 +220,16 @@ export function buildSingleIntervalPage(spec: IntervalSpec): BuiltPage {
   </dl>
 </section>
 
+${spec.slug === 'tritone' ? renderReharmLabCardHtml('Hear tritone substitutions at work in a full tune.') : ''}
 ${practiceCard}
 `;
 
-  const title = `${spec.name} (${spec.semitones} Semitones) — Interval Guide & Audio | Harmony Atlas`;
+  const title = fitTitle(
+    `${spec.name} (${spec.semitones} Semitones) — Interval Guide & Audio | Harmony Atlas`,
+    `${spec.name} (${spec.semitones} Semitones) — Interval | Harmony Atlas`,
+    `${spec.name} — Interval | Harmony Atlas`,
+    `${spec.name} — Interval`
+  );
   const description = `Hear and play the ${spec.name} (${spec.symbol}, ${spec.semitones} semitones, ${spec.justRatio} ratio): piano diagram, 12-root table, inversion, and musical uses.`;
 
   return {
