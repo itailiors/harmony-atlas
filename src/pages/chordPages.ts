@@ -1,5 +1,5 @@
 import { buildChordEditorial } from '../content/chordProse';
-import { pickGameForPage, renderPracticeCardHtml } from '../content/reharmGames';
+import { pickGameForPage, renderPracticeCardHtml, renderReharmLabCardHtml } from '../content/reharmGames';
 import {
   escapeXml,
   renderPianoSvg,
@@ -17,7 +17,7 @@ import {
   getRelatedChords,
   PROGRESSIONS,
 } from '../engine';
-import { type BuiltPage, renderPageDocument, routeToFilePath, routeToHref } from './layout';
+import { type BuiltPage, fitTitle, renderPageDocument, routeToFilePath, routeToHref } from './layout';
 
 export function buildChordIndexPage(): BuiltPage {
   const familyOrder = ['triad', 'suspended', 'sixth', 'seventh', 'extended', 'altered'] as const;
@@ -75,7 +75,7 @@ export function buildChordIndexPage(): BuiltPage {
   <p class="eyebrow">Chord Reference · 12 Roots × 24 Qualities = 288 Pages</p>
   <h1>Chord Dictionary &amp; Voicing Matrix</h1>
   <p class="lead">
-    Every chord page in Harmony Atlas computes exact sharp and flat spelling, highlights guide tones (3rds and 7ths), provides four playable piano voicings including Rootless A and B shapes, and maps compatible scales and substitutions.
+    Every chord page in Harmony Atlas computes exact sharp and flat spelling, highlights guide tones (3rds and 7ths), provides four playable piano voicings (inversions and an open spread for triads, suspended, 6th and add9 chords; shell and Rootless A and B shapes for 7ths and beyond), and maps compatible scales and substitutions.
   </p>
 </section>
 
@@ -90,6 +90,7 @@ export function buildChordIndexPage(): BuiltPage {
 </section>
 
 ${tablesHtml}
+${renderReharmLabCardHtml('Take these chords into a full tune.')}
 ${practiceCard}
 `;
 
@@ -392,13 +393,24 @@ export function buildSingleChordPage(rootAscii: string, qualityId: string): Buil
   </div>
 </section>
 
+${renderReharmLabCardHtml(`Take ${escapeXml(chord.symbolDisplay)} from a single chord into a full tune.`)}
 ${practiceCard}
 `;
 
   const headingTitle =
     chord.quality.id === 'major' ? chord.fullName : `${chord.symbolDisplay} (${chord.fullName})`;
-  const title = `${headingTitle} — Piano Voicings, Notes & Scales | Harmony Atlas`;
-  const description = `Learn ${chord.symbolDisplay} (${chord.notes.map((n) => n.pitch.ascii).join('-')}) on piano: playable root position and rootless A/B voicings, guide tones, scales, and substitutions.`;
+  const title = fitTitle(
+    `${headingTitle} — Piano Voicings, Notes & Scales | Harmony Atlas`,
+    `${headingTitle} — Piano Voicings & Notes | Harmony Atlas`,
+    `${headingTitle} — Piano Voicings | Harmony Atlas`,
+    `${headingTitle} — Piano Voicings`,
+    headingTitle
+  );
+  // Only name the shapes this page really has: triads, sus, 6th and add9 chords get no rootless forms.
+  const voicingClaim = voicings.some((v) => v.id === 'rootless-a')
+    ? 'root position and rootless A/B voicings'
+    : 'root position, inversions, and an open spread voicing';
+  const description = `Learn ${chord.symbolDisplay} (${chord.notes.map((n) => n.pitch.ascii).join('-')}) on piano: playable ${voicingClaim}, guide tones, scales, and substitutions.`;
 
   return {
     route,

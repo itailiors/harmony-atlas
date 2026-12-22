@@ -1,5 +1,5 @@
 import { GUIDE_ARTICLES, type GuideArticle } from '../content/articles';
-import { pickGameForPage, renderPracticeCardHtml } from '../content/reharmGames';
+import { pickGameForPage, renderPracticeCardHtml, renderReharmLabCardHtml } from '../content/reharmGames';
 import { escapeXml } from '../content/svgRender';
 import { type BuiltPage, renderPageDocument, routeToFilePath, routeToHref } from './layout';
 
@@ -139,6 +139,7 @@ export function buildSingleGuidePage(article: GuideArticle): BuiltPage {
     </div>
   </section>
 
+  ${article.slug === 'tritone-substitution' ? renderReharmLabCardHtml('Hear tritone substitutions at work in a full tune.') : ''}
   ${practiceCard}
 </article>
 `;

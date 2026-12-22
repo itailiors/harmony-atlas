@@ -47,7 +47,7 @@ ${practiceCard}
 
   const title = 'About Harmony Atlas | Playable Music Theory Reference';
   const description =
-    'Learn how Harmony Atlas computes exact enharmonic chord and scale spellings, synthesizes sound with Web Audio, and connects to Reharm Lab daily theory games.';
+    'Learn how Harmony Atlas computes exact enharmonic chord and scale spellings, synthesizes sound with Web Audio, and links to Reharm Lab and the daily theory games.';
 
   return {
     route,
