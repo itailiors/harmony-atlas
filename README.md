@@ -72,5 +72,5 @@ Then publish the generated `dist/` folder (for example via GitHub Actions `actio
 ## How Content Is Generated
 
 1. `npm run build` first runs `vite build` to compile `src/client/main.ts` and `src/client/styles.css` into `dist/assets/atlas.js` (~18.5 KB gzip) and `dist/assets/atlas.css` (~4.6 KB gzip).
-2. `tsx scripts/generate.ts` then invokes `buildSitePages()` from `src/pages/registry.ts`, combining pure computations from `src/engine/`, SVG builders from `src/content/svgRender.ts`, editorial copy from `src/content/*Prose.ts` and `src/content/articles.ts`, and Reharm Lab links from `src/content/reharmGames.ts`.
+2. `tsx scripts/generate.ts` then invokes `buildSitePages()` from `src/pages/registry.ts`, combining pure computations from `src/engine/`, SVG builders from `src/content/svgRender.ts`, editorial copy from `src/content/*Prose.ts` and `src/content/articles.ts`, and Reharm Lab and daily game links from `src/content/reharmGames.ts`.
 3. Every route is written to `dist/<route>/index.html` alongside `dist/404.html`, `dist/search-index.json`, `dist/sitemap.xml`, `dist/robots.txt`, and `dist/assets/og-card.png`.

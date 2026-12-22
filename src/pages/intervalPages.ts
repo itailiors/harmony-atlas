@@ -224,13 +224,14 @@ ${spec.slug === 'tritone' ? renderReharmLabCardHtml('Hear tritone substitutions 
 ${practiceCard}
 `;
 
+  const plural = spec.semitones === 1 ? '' : 's';
   const title = fitTitle(
-    `${spec.name} (${spec.semitones} Semitones) — Interval Guide & Audio | Harmony Atlas`,
-    `${spec.name} (${spec.semitones} Semitones) — Interval | Harmony Atlas`,
+    `${spec.name} (${spec.semitones} Semitone${plural}) — Interval Guide & Audio | Harmony Atlas`,
+    `${spec.name} (${spec.semitones} Semitone${plural}) — Interval | Harmony Atlas`,
     `${spec.name} — Interval | Harmony Atlas`,
     `${spec.name} — Interval`
   );
-  const description = `Hear and play the ${spec.name} (${spec.symbol}, ${spec.semitones} semitones, ${spec.justRatio} ratio): piano diagram, 12-root table, inversion, and musical uses.`;
+  const description = `Hear and play the ${spec.name} (${spec.symbol}, ${spec.semitones} semitone${plural}, ${spec.justRatio} ratio): piano diagram, 12-root table, inversion, and musical uses.`;
 
   return {
     route,

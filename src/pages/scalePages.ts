@@ -76,7 +76,7 @@ export function buildScaleIndexPage(): BuiltPage {
 <section class="prose-card card">
   <h2>Practical Scale Families</h2>
   <p>
-    Every scale page includes ascending/descending Web Audio playback, an interactive keyboard diagram, pitch-class circle geometry, diatonic triad and seventh chords built on each degree, and direct links to relative, parallel, and Circle-of-Fifths neighbors. For help hearing modes by brightness rather than rote parent-key math, read <a href="${routeToHref('/guides/the-modes-practically/')}">The Modes, Practically</a>.
+    Every scale page includes ascending/descending Web Audio playback, an interactive keyboard diagram, pitch-class circle geometry, diatonic triad and seventh chords built on each degree (for seven-note scales), and direct links to relative, parallel, and Circle-of-Fifths neighbors. For help hearing modes by brightness rather than rote parent-key math, read <a href="${routeToHref('/guides/the-modes-practically/')}">The Modes, Practically</a>.
   </p>
 </section>
 
@@ -311,14 +311,16 @@ export function buildSingleScalePage(rootAscii: string, scaleId: string): BuiltP
 ${practiceCard}
 `;
 
+  // Pentatonic, blues, whole-tone and diminished scales have no chord table, so they must not promise one.
+  const hasChords = diatonic.length === 7;
   const title = fitTitle(
-    `${scale.fullName} Scale — Notes, Piano Diagram & Chords | Harmony Atlas`,
-    `${scale.fullName} Scale — Notes & Chords | Harmony Atlas`,
+    `${scale.fullName} Scale — Notes, Piano Diagram${hasChords ? ' & Chords' : ' & Formula'} | Harmony Atlas`,
+    `${scale.fullName} Scale — Notes & ${hasChords ? 'Chords' : 'Formula'} | Harmony Atlas`,
     `${scale.fullName} Scale — Notes | Harmony Atlas`,
-    `${scale.fullName} Scale — Notes & Chords`,
+    `${scale.fullName} Scale — Notes & ${hasChords ? 'Chords' : 'Formula'}`,
     `${scale.fullName} Scale — Notes`
   );
-  const description = `Play ${scale.fullName} (${scale.notes.map((n) => n.pitch.ascii).join('-')}) on an interactive piano keyboard: formula, step pattern, diatonic chords, and related modes.`;
+  const description = `Play ${scale.fullName} (${scale.notes.map((n) => n.pitch.ascii).join('-')}) on an interactive piano keyboard: formula, step pattern, ${hasChords ? 'diatonic chords, and related modes' : 'intervals, and related scales'}.`;
 
   return {
     route,

@@ -118,7 +118,9 @@ function renderCard(eyebrow: string, target: { name: string; emoji: string; live
 }
 
 export function renderPracticeCardHtml(game: ReharmGameInfo, promptLine: string): string {
-  return renderCard('Practice this in a daily game', game, promptLine);
+  // Reharm Daily is the sheet that lists all the games, not one game.
+  const isSheet = game === REHARM_GAMES['reharm-daily'];
+  return renderCard(isSheet ? 'Practice with daily puzzles' : 'Practice this in a daily game', game, promptLine);
 }
 
 export function renderReharmLabCardHtml(promptLine: string): string {

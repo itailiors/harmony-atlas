@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { buildSitePages } from '../registry';
 
+// Building all 669 pages takes a second or more, so every test here reads the same build.
+const site = buildSitePages();
+
 describe('Static page generator', () => {
   it('generates exactly 669 indexable pages with unique routes, titles, and descriptions', () => {
-    const built = buildSitePages();
+    const built = site;
     expect(built.pages.length).toBe(669);
 
     const routes = new Set<string>();
@@ -42,12 +45,12 @@ describe('Static page generator', () => {
   });
 
   it('keeps every title short enough for search results', () => {
-    const tooLong = buildSitePages().pages.map((p) => p.title).filter((t) => [...t].length > 65);
+    const tooLong = site.pages.map((p) => p.title).filter((t) => [...t].length > 65);
     expect(tooLong).toEqual([]);
   });
 
   it('only advertises rootless A/B voicings on chord pages that have them', () => {
-    const chordPages = buildSitePages().pages.filter((p) => p.type === 'chord');
+    const chordPages = site.pages.filter((p) => p.type === 'chord');
     for (const p of chordPages) {
       const hasRootless = p.html.includes('data-voicing-id="rootless-a"');
       expect(p.description.includes('rootless'), p.route).toBe(hasRootless);
@@ -55,10 +58,26 @@ describe('Static page generator', () => {
     expect(chordPages.some((p) => !p.description.includes('rootless'))).toBe(true);
   });
 
+  it('only promises chords on scale pages that have a chord table', () => {
+    const scalePages = site.pages.filter((p) => p.type === 'scale');
+    for (const p of scalePages) {
+      const hasTable = p.html.includes('<th scope="col">7th Chord</th>');
+      expect(p.description.includes('diatonic chords'), p.route).toBe(hasTable);
+      if (!hasTable) expect(p.title, p.route).not.toContain('Chords');
+    }
+    expect(scalePages.some((p) => !p.description.includes('diatonic chords'))).toBe(true);
+  });
+
+  it('offers a voicing choice only on progressions that have rootless forms', () => {
+    const progressions = site.pages.filter((p) => p.type === 'progression');
+    const triadOnly = progressions.filter((p) => !p.html.includes('id="prog-voicing-select"'));
+    expect(triadOnly).toHaveLength(2);
+    for (const p of triadOnly) expect(p.html, p.route).not.toMatch(/rootless a\/b|smooth voice-led setting/i);
+  });
+
   it('sends every "Reharm Lab" practice card to Reharm Lab, not to a daily game', () => {
     const LAB = 'https://itailiors.github.io/reharm-lab/';
-    const { pages } = buildSitePages();
-    for (const p of pages) {
+    for (const p of site.pages) {
       const cards = p.html.match(/<aside class="practice-card"[\s\S]*?<\/aside>/g) ?? [];
       for (const card of cards) {
         expect(card.includes('Reharm Lab'), p.route).toBe(card.includes(`href="${LAB}"`));
@@ -71,8 +90,7 @@ describe('Static page generator', () => {
   });
 
   it('links the favicon, Reharm Lab and the product hub from every page', () => {
-    const built = buildSitePages();
-    for (const p of [...built.pages, built.notFoundPage]) {
+    for (const p of [...site.pages, site.notFoundPage]) {
       expect(p.html).toContain('rel="icon"');
       const footer = p.html.slice(p.html.indexOf('<footer'));
       expect(footer).toContain('href="https://itailiors.github.io/reharm-lab/"');

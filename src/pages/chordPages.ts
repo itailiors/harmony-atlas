@@ -403,7 +403,7 @@ ${practiceCard}
     `${headingTitle} — Piano Voicings, Notes & Scales | Harmony Atlas`,
     `${headingTitle} — Piano Voicings & Notes | Harmony Atlas`,
     `${headingTitle} — Piano Voicings | Harmony Atlas`,
-    `${headingTitle} — Piano Voicings, Notes & Scales`,
+    `${headingTitle} — Piano Voicings`,
     headingTitle
   );
   // Only name the shapes this page really has: triads, sus, 6th and add9 chords get no rootless forms.
