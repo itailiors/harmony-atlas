@@ -6,7 +6,7 @@ Phase 1 delivers the pure theory engine, 669 prerendered reference pages, Web Au
    - Build a multi-bar voice-leading sandbox on top of `src/engine/voicings.ts`, `src/engine/tonnetz.ts`, and `src/engine/progressions.ts` (`pickSmoothVoicing`) that scores semitone motion between consecutive chords and animates individual voice paths.
 
 2. **Ear-Training Mini Games (`/practice/`)**
-   - Reuse the Web Audio synth (`src/client/audio.ts`) and pure chord/scale/interval models (`src/engine/intervals.ts`, `chords.ts`, `scales.ts`) for local interval recognition, chord quality drills, and inversion identification—complementing the daily Reharm Lab games.
+   - Reuse the Web Audio synth (`src/client/audio.ts`) and pure chord/scale/interval models (`src/engine/intervals.ts`, `chords.ts`, `scales.ts`) for local interval recognition, chord quality drills, and inversion identification—complementing the Reharm Daily games.
 
 3. **Dedicated Static Pages for All 12 Keys per Progression**
    - `transposeProgression(progId, root)` in `src/engine/progressions.ts` already generates exact enharmonic spellings and smooth voicings across all 12 keys. Phase 2 can expand `src/pages/progressionPages.ts` from 16 pages in C (with live transposer) to 192 dedicated key-specific URLs (`/progressions/ii-v-i-in-eb/`, etc.) once search demand warrants it.

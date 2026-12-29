@@ -1216,6 +1216,10 @@ h3 {
   gap: 1rem;
 }
 
+.practice-card + .practice-card {
+  margin-top: 1rem;
+}
+
 .practice-card__eyebrow {
   font-family: var(--font-mono);
   font-size: 0.74rem;

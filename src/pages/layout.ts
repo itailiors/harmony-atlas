@@ -1,4 +1,5 @@
 import { posix } from 'node:path';
+import { REHARM_LAB, STUDIO_HUB_URL } from '../content/reharmGames';
 import { escapeXml } from '../content/svgRender';
 import { SITE_CONFIG } from '../site.config';
 
@@ -36,6 +37,14 @@ export function routeToHref(route: string): string {
 export function routeToCanonical(route: string): string {
   const clean = route === '/' ? '' : route.startsWith('/') ? route.slice(1) : route;
   return `${SITE_CONFIG.baseUrl}${clean}`;
+}
+
+/** Longest <title> we aim for. A guide, not a Google limit: longer titles get cut off in results. */
+export const TITLE_MAX_CHARS = 65;
+
+/** Returns the first (most descriptive) candidate that fits TITLE_MAX_CHARS, else the last one. */
+export function fitTitle(...candidates: [string, ...string[]]): string {
+  return candidates.find((c) => [...c].length <= TITLE_MAX_CHARS) ?? candidates[candidates.length - 1]!;
 }
 
 export function routeToFilePath(route: string): string {
@@ -78,6 +87,11 @@ export function applyOfflineTransform(page: BuiltPage): BuiltPage {
   html = html.replace(
     `<link rel="stylesheet" href="${bp}assets/atlas.css">`,
     `<link rel="stylesheet" href="${rootPrefix}assets/atlas.css">`
+  );
+
+  html = html.replace(
+    `<link rel="icon" type="image/svg+xml" href="${bp}favicon.svg">`,
+    `<link rel="icon" type="image/svg+xml" href="${rootPrefix}favicon.svg">`
   );
 
   html = html.replace(
@@ -231,6 +245,7 @@ export function renderPageDocument(opts: PageLayoutOptions): string {
   <meta name="twitter:description" content="${escapeXml(opts.description)}">
   <meta name="twitter:image" content="${escapeXml(ogImage)}">
   <meta name="theme-color" content="#0e1017">
+  <link rel="icon" type="image/svg+xml" href="${bp}favicon.svg">
   <script>
     (function () {
       try {
@@ -312,9 +327,11 @@ export function renderPageDocument(opts: PageLayoutOptions): string {
           <h3>Project &amp; Practice</h3>
           <ul>
             <li><a href="${routeToHref('/about/')}">About Harmony Atlas</a></li>
+            <li><a href="${REHARM_LAB.liveUrl}" target="_blank" rel="noopener">Reharm Lab ↗</a></li>
             <li><a href="https://itailiors.github.io/reharm-daily/" target="_blank" rel="noopener">Reharm Daily Hub ↗</a></li>
             <li><a href="https://itailiors.github.io/chord-trench/" target="_blank" rel="noopener">Chord Trench ↗</a></li>
             <li><a href="https://itailiors.github.io/stepwise/" target="_blank" rel="noopener">Stepwise ↗</a></li>
+            <li><a href="${STUDIO_HUB_URL}" target="_blank" rel="noopener">More apps by Itai Lior ↗</a></li>
           </ul>
         </div>
       </div>

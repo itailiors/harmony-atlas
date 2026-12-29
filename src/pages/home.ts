@@ -207,7 +207,7 @@ export function buildHomePage(): BuiltPage {
 ${practiceCard}
 `;
 
-  const title = 'Harmony Atlas — Playable Music Theory Reference for Pianists & Producers';
+  const title = 'Harmony Atlas — Playable Music Theory for Pianists & Producers';
   const description =
     'Interactive music theory atlas with 669 playable pages: chords, scales, modes, progressions, intervals, Tonnetz explorer, Circle of Fifths, and MIDI chord finder.';
 
